@@ -7,18 +7,17 @@ const jwt = require("jsonwebtoken");
 const app = express();
 
 app.use(cors({
-  origin: true,
+  origin: "http://localhost:5173",
   credentials: true
 }));
+
 app.use(express.json());
 app.use(cookieParser());
 
-/* --------- Test Route --------- */
 app.get("/", (req, res) => {
-  res.json({ message: "Backend is working 🚀" });
+  res.json({ message: "Backend working 🚀" });
 });
 
-/* --------- Login Route --------- */
 app.post("/login", (req, res) => {
   const { username } = req.body;
 
@@ -35,30 +34,25 @@ app.post("/login", (req, res) => {
     maxAge: 7 * 24 * 60 * 60 * 1000
   });
 
-  res.json({ message: "Login success ✅" });
+  res.json({ message: "Login success" });
 });
 
-/* --------- Protected Route --------- */
-app.get("/profile", (req, res) => {
+app.get("/me", (req, res) => {
   const token = req.cookies.token;
-  if (!token) return res.status(401).json({ error: "Not authorized" });
+  if (!token) return res.status(401).json({ error: "Not logged in" });
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    res.json({ user: decoded });
-  } catch (err) {
+    const user = jwt.verify(token, process.env.JWT_SECRET);
+    res.json(user);
+  } catch {
     res.status(401).json({ error: "Invalid token" });
   }
 });
 
-/* --------- Logout --------- */
 app.post("/logout", (req, res) => {
   res.clearCookie("token");
-  res.json({ message: "Logged out 👋" });
+  res.json({ message: "Logged out" });
 });
 
 const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+app.listen(PORT, () => console.log("Server running"));
