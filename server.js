@@ -7,7 +7,7 @@ const jwt = require("jsonwebtoken");
 const app = express();
 
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: "https://test-online-front.vercel.app",
   credentials: true
 }));
 
